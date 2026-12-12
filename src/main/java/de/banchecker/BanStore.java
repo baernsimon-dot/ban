@@ -1,3 +1,4 @@
+
 package de.banchecker;
 
 import com.google.gson.Gson;
@@ -19,6 +20,7 @@ public final class BanStore {
             .getConfigDir().resolve("banchecker.json");
 
     private static final Gson GSON = new Gson();
+
     private static final Type TYPE =
             new TypeToken<Map<String, Long>>() {}.getType();
 
@@ -31,6 +33,7 @@ public final class BanStore {
             if (Files.exists(FILE)) {
                 try (Reader reader = Files.newBufferedReader(FILE)) {
                     Map<String, Long> loaded = GSON.fromJson(reader, TYPE);
+
                     if (loaded != null) {
                         BANS.putAll(loaded);
                     }
@@ -45,7 +48,9 @@ public final class BanStore {
     }
 
     public static synchronized void put(String address, long expiryMillis) {
-        if (address == null || address.isBlank()) return;
+        if (address == null || address.isBlank()) {
+            return;
+        }
 
         String key = normalize(address);
         BANS.put(key, expiryMillis);
@@ -57,7 +62,9 @@ public final class BanStore {
     }
 
     public static synchronized Long get(String address) {
-        if (address == null) return null;
+        if (address == null) {
+            return null;
+        }
 
         String key = normalize(address);
         Long expiry = BANS.get(key);
@@ -67,6 +74,7 @@ public final class BanStore {
 
         if (expiry != null && expiry != -1L
                 && expiry <= System.currentTimeMillis()) {
+
             BANS.remove(key);
             save();
             return null;
@@ -75,4 +83,21 @@ public final class BanStore {
         return expiry;
     }
 
-    private
+    private static String normalize(String address) {
+        return address.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static synchronized void save() {
+        try {
+            Files.createDirectories(FILE.getParent());
+
+            try (Writer writer = Files.newBufferedWriter(FILE)) {
+                GSON.toJson(BANS, writer);
+            }
+
+        } catch (Exception e) {
+            System.err.println("[BanChecker] Speicherfehler: "
+                    + e.getMessage());
+        }
+    }
+}
