@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "banchecker",
+  "version": "${version}",
+  "name": "BanChecker",
+  "description": "Markiert Server nach erkannten Ban-Ablehnungen rot und zeigt die Restzeit.",
+  "authors": ["BanChecker"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.banchecker.BanCheckerClient"]
+  },
+  "mixins": ["banchecker.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
