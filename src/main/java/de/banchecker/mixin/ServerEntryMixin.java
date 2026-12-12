@@ -3,7 +3,6 @@ package de.banchecker.mixin;
 import de.banchecker.BanStore;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.text.Text;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
@@ -18,6 +17,15 @@ public abstract class ServerEntryMixin {
 
     @Shadow
     public abstract ServerInfo getServer();
+
+    @Shadow
+    public abstract int getX();
+
+    @Shadow
+    public abstract int getY();
+
+    @Shadow
+    public abstract int getHeight();
 
     @Inject(method = "render", at = @At("TAIL"))
     private void banchecker$renderBan(
@@ -34,14 +42,10 @@ public abstract class ServerEntryMixin {
         Long expiry = BanStore.get(server.address);
         if (expiry == null) return;
 
-        EntryListWidget.Entry<?> entry =
-                (EntryListWidget.Entry<?>) (Object) this;
+        int x = getX();
+        int y = getY();
 
-        int x = entry.getX();
-        int y = entry.getY();
-
-        // Rote Markierung am linken Rand
-        context.fill(x, y, x + 3, y + entry.getHeight(), 0xFFFF3333);
+        context.fill(x, y, x + 3, y + getHeight(), 0xFFFF3333);
 
         String label;
 
