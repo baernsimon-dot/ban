@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class BanStore {
+
     private static final Path FILE = FabricLoader.getInstance()
             .getConfigDir().resolve("banchecker.json");
 
@@ -37,6 +38,7 @@ public final class BanStore {
             }
 
             System.out.println("[BanChecker] Gespeicherte Banns: " + BANS);
+
         } catch (Exception e) {
             System.err.println("[BanChecker] Ladefehler: " + e.getMessage());
         }
@@ -70,4 +72,7 @@ public final class BanStore {
             return null;
         }
 
-       
+        return expiry;
+    }
+
+    private
