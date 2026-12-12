@@ -1,4 +1,4 @@
-```yaml
+
 name: Build BanChecker
 
 on:
@@ -35,4 +35,4 @@ jobs:
           name: BanChecker-build
           path: build/libs/*.jar
           if-no-files-found: warn
-```
+
