@@ -19,13 +19,16 @@ public abstract class ServerEntryMixin {
     @Shadow
     public abstract ServerInfo getServer();
 
-    @Inject(method = "draw", at = @At("TAIL"))
+    @Inject(
+        method = "draw(Lnet/minecraft/client/gui/DrawContext;IILnet/minecraft/util/Identifier;)V",
+        at = @At("TAIL")
+    )
     private void banchecker$renderBan(
-            DrawContext context,
-            int x,
-            int y,
-            Identifier textureId,
-            CallbackInfo ci
+        DrawContext context,
+        int x,
+        int y,
+        Identifier textureId,
+        CallbackInfo ci
     ) {
         ServerInfo server = getServer();
         if (server == null) return;
@@ -33,36 +36,19 @@ public abstract class ServerEntryMixin {
         Long expiry = BanStore.get(server.address);
         if (expiry == null) return;
 
-        context.fill(x, y, x + 3, y + 32, 0xFFFF3333);
+        context.fill(x, y, x + 4, y + 32, 0xFFFF3333);
 
-        String label;
-
-        if (expiry == -1L) {
-            label = "Gebannt - Permanent";
-        } else {
-            long seconds = Math.max(
-                    0, (expiry - System.currentTimeMillis()) / 1000
-            );
-
-            long days = seconds / 86400;
-            long hours = (seconds % 86400) / 3600;
-            long minutes = (seconds % 3600) / 60;
-
-            label = "Gebannt - noch ";
-            if (days > 0) label += days + "d ";
-            if (hours > 0) label += hours + "h ";
-            if (minutes > 0 || (days == 0 && hours == 0)) {
-                label += minutes + "min";
-            }
-        }
+        String label = expiry == -1L
+            ? "Gebannt - Permanent"
+            : "Gebannt";
 
         context.drawText(
-                MinecraftClient.getInstance().textRenderer,
-                Text.literal(label),
-                x + 36,
-                y + 22,
-                0xFFFF5555,
-                false
+            MinecraftClient.getInstance().textRenderer,
+            Text.literal(label),
+            x + 36,
+            y + 22,
+            0xFFFF5555,
+            false
         );
     }
 }
