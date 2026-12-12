@@ -3,9 +3,10 @@ package de.banchecker.mixin;
 import de.banchecker.BanStore;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.text.Text;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
+import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,22 +19,12 @@ public abstract class ServerEntryMixin {
     @Shadow
     public abstract ServerInfo getServer();
 
-    @Shadow
-    public abstract int getX();
-
-    @Shadow
-    public abstract int getY();
-
-    @Shadow
-    public abstract int getHeight();
-
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "draw", at = @At("TAIL"))
     private void banchecker$renderBan(
             DrawContext context,
-            int mouseX,
-            int mouseY,
-            boolean hovered,
-            float deltaTicks,
+            int x,
+            int y,
+            Identifier textureId,
             CallbackInfo ci
     ) {
         ServerInfo server = getServer();
@@ -42,17 +33,17 @@ public abstract class ServerEntryMixin {
         Long expiry = BanStore.get(server.address);
         if (expiry == null) return;
 
-        int x = getX();
-        int y = getY();
-
-        context.fill(x, y, x + 3, y + getHeight(), 0xFFFF3333);
+        context.fill(x, y, x + 3, y + 32, 0xFFFF3333);
 
         String label;
 
         if (expiry == -1L) {
             label = "Gebannt - Permanent";
         } else {
-            long seconds = Math.max(0, (expiry - System.currentTimeMillis()) / 1000);
+            long seconds = Math.max(
+                    0, (expiry - System.currentTimeMillis()) / 1000
+            );
+
             long days = seconds / 86400;
             long hours = (seconds % 86400) / 3600;
             long minutes = (seconds % 3600) / 60;
@@ -60,7 +51,9 @@ public abstract class ServerEntryMixin {
             label = "Gebannt - noch ";
             if (days > 0) label += days + "d ";
             if (hours > 0) label += hours + "h ";
-            if (minutes > 0 || (days == 0 && hours == 0)) label += minutes + "min";
+            if (minutes > 0 || (days == 0 && hours == 0)) {
+                label += minutes + "min";
+            }
         }
 
         context.drawText(
